@@ -1,0 +1,37 @@
+Lab 1 — VLAN isolation on a Cisco 2960
+Connect each PC to its switch port using copper straight-through cables.
+Set the mask to 255.255.255.0 and leave the gateway empty.
+
+PC0   Fa0/1   192.168.1.10    VLAN 10
+PC1   Fa0/2   192.168.1.11    VLAN 10
+PC2   Fa0/3   192.168.1.12    VLAN 20
+
+Before configuring VLANs, ping both peers from PC0. Both should reply.
+On the switch CLI enter:
+
+enable
+configure terminal
+vlan 10
+name STUDENTS
+exit
+vlan 20
+name LAB
+exit
+interface range fastEthernet 0/1 - 2
+switchport mode access
+switchport access vlan 10
+exit
+interface fastEthernet 0/3
+switchport mode access
+switchport access vlan 20
+end
+show vlan brief
+
+Wait for green links. From PC0 run:
+ping 192.168.1.11
+ping 192.168.1.12
+
+Expected: PC1 replies after ARP resolves. PC2 times out.
+Same subnet addresses are deliberate here to isolate the effect of VLANs.
+ARP broadcasts from VLAN 10 cannot reach VLAN 20.
+For routed networks use a distinct subnet per VLAN.
